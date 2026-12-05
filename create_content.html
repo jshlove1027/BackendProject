@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pickQ - 통합 콘텐츠 제작소</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 헤더 */
+    .top-header {
+      height: 54px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0ea5e9;
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .compat-pill {
+      background: #e0f2fe;
+      color: #0284c7;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .btn-save {
+      height: 36px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 8px;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 메인 2단 레이아웃 */
+    .main-container {
+      flex: 1;
+      display: flex;
+      gap: 18px;
+      padding: 20px 24px;
+      min-height: 0;
+    }
+
+    /* 좌측 문항 리스트 사이드바 */
+    .item-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sidebar-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .item-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .item-card.active {
+      border-color: #0ea5e9;
+      background: #f0f9ff;
+    }
+    .item-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0284c7;
+    }
+    .item-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .item-sub {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* 우측 제작 폼 영역 */
+    .editor-panel {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+    .meta-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.5fr;
+      gap: 12px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .input-control, .select-control {
+      height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 13px;
+      background: #ffffff;
+      outline: none;
+    }
+    .input-control:focus, .select-control:focus {
+      border-color: #0ea5e9;
+    }
+
+    /* 미디어 추가 카드 3종 */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .media-box {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0369a1;
+      cursor: pointer;
+    }
+    .media-box:hover {
+      border-color: #0ea5e9;
+      background: #e0f2fe;
+    }
+
+    .form-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .btn-add-item {
+      height: 40px;
+      border: 1px dashed #0ea5e9;
+      border-radius: 10px;
+      background: #f0f9ff;
+      color: #0284c7;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 화면 폭이 좁거나 세로형 모니터일 때 위아래 전환 */
+    @media (max-width: 1024px) {
+      .main-container {
+        flex-direction: column;
+        padding: 14px;
+        gap: 12px;
+      }
+      .item-sidebar {
+        width: 100%;
+      }
+      .meta-row {
+        grid-template-columns: 1fr;
+      }
+      .media-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <a class="brand" href="#">pickQ</a>
+    <div class="header-actions">
+      <span class="compat-pill">호환성 자동 판별: 겸용(BOTH)</span>
+      <button class="btn-save" type="button">콘텐츠 저장하기</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <aside class="item-sidebar">
+      <div class="sidebar-title">등록 문항 목록 (3개)</div>
+      <div class="item-card active">
+        <span class="item-num">문항 1</span>
+        <span class="item-label">후보 A / 1번 문제</span>
+        <span class="item-sub">정답: 아이유 · 힌트 있음</span>
+      </div>
+      <div class="item-card">
+        <span class="item-num">문항 2</span>
+        <span class="item-label">후보 B / 2번 문제</span>
+        <span class="item-sub">유튜브 시작 24초</span>
+      </div>
+      <div class="item-card">
+        <span class="item-num">문항 3</span>
+        <span class="item-label">후보 C / 3번 문제</span>
+        <span class="item-sub">클립보드 이미지 등록</span>
+      </div>
+    </aside>
+
+    <section class="editor-panel">
+      <div class="meta-row">
+        <div class="field-group">
+          <label class="field-label">콘텐츠 제목</label>
+          <input class="input-control" type="text" placeholder="예: K-POP 노래 맞히기 & 월드컵" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">카테고리</label>
+          <select class="select-control">
+            <option>음악</option>
+            <option>인물</option>
+            <option>영화/애니</option>
+            <option>음식</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">검색 태그 / 동의어</label>
+          <input class="input-control" type="text" placeholder="#아이돌, #가요, kpop" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">미디어 추가 방식 선택</label>
+        <div class="media-grid">
+          <div class="media-box">이미지 검색</div>
+          <div class="media-box">Ctrl+V 붙여넣기</div>
+          <div class="media-box">유튜브 링크 + 시작초</div>
+        </div>
+      </div>
+
+      <div class="form-bottom">
+        <div class="field-group">
+          <label class="field-label">정답 / 후보명 (쉼표로 복수 정답 구분)</label>
+          <input class="input-control" type="text" placeholder="정답 또는 월드컵 후보 이름 입력" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">힌트 (선택)</label>
+          <input class="input-control" type="text" placeholder="퀴즈 모드에서 보여줄 힌트 입력" />
+        </div>
+        <button class="btn-add-item" type="button">+ 문항 추가하기</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

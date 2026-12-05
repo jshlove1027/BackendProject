@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pickQ - 실시간 멀티 퀴즈방</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 헤더 */
+    .top-header {
+      height: 54px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0ea5e9;
+      letter-spacing: -0.5px;
+    }
+    .room-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .timer-badge {
+      background: #e0f2fe;
+      color: #0284c7;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+    }
+    .switch-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .switch-btn.active {
+      border-color: #0ea5e9;
+      background: #0ea5e9;
+      color: #ffffff;
+    }
+    .progress-bar {
+      height: 3px;
+      background: #e0f2fe;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      background: #0ea5e9;
+    }
+
+    /* 메인 2단 레이아웃 */
+    .main-container {
+      flex: 1;
+      display: flex;
+      gap: 18px;
+      padding: 18px 24px;
+      min-height: 0;
+    }
+
+    /* 좌측 문제 출제 영역 (70%) */
+    .quiz-stage {
+      flex: 7;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .media-box {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    /* 그림 퀴즈 뷰 */
+    .image-quiz-frame {
+      width: 100%;
+      max-width: 560px;
+      flex: 1;
+      max-height: 380px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+      border: 2px dashed #7dd3fc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #0369a1;
+    }
+    .image-quiz-icon {
+      font-size: 38px;
+    }
+    .image-quiz-caption {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .image-quiz-sub {
+      font-size: 12px;
+      color: #0284c7;
+    }
+
+    /* 음악 퀴즈 뷰 */
+    .music-quiz-frame {
+      width: 100%;
+      max-width: 540px;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .music-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+    .music-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 44px;
+    }
+    .wave-bars span {
+      flex: 1;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+    .wave-bars span:nth-child(1) { height: 35%; }
+    .wave-bars span:nth-child(2) { height: 75%; }
+    .wave-bars span:nth-child(3) { height: 100%; }
+    .wave-bars span:nth-child(4) { height: 55%; }
+    .wave-bars span:nth-child(5) { height: 90%; }
+    .wave-bars span:nth-child(6) { height: 45%; }
+    .wave-bars span:nth-child(7) { height: 80%; }
+    .wave-bars span:nth-child(8) { height: 40%; }
+    .music-player-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .play-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seek-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+      overflow: hidden;
+    }
+    .seek-fill {
+      width: 38%;
+      height: 100%;
+      background: #38bdf8;
+    }
+
+    .quiz-actions {
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .btn-hint {
+      flex: 1;
+      height: 44px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-pass {
+      flex: 1;
+      height: 44px;
+      border: none;
+      background: #0ea5e9;
+      color: #ffffff;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 우측 사이드바 (30% - 작은 순위표 + 넓은 채팅창) */
+    .right-sidebar {
+      flex: 3;
+      min-width: 290px;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+    .rank-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      flex-shrink: 0;
+    }
+    .rank-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .rank-row:last-child { margin-bottom: 0; }
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rank-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rank-row:nth-child(3) .rank-num { background: #94a3b8; }
+    .rank-score { color: #0284c7; font-size: 13px; }
+
+    .chat-card {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .chat-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 10px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .msg {
+      line-height: 1.45;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .msg strong { color: #0f172a; margin-right: 4px; }
+    .msg.correct {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+    }
+    .chat-input-area {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .chat-input {
+      flex: 1;
+      height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: #0ea5e9; }
+    .send-btn {
+      width: 44px;
+      height: 38px;
+      border: none;
+      border-radius: 8px;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1024px) {
+      .main-container {
+        flex-direction: column;
+        padding: 14px;
+        gap: 12px;
+      }
+      .right-sidebar {
+        max-width: none;
+        min-width: 0;
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand">pickQ</div>
+    <div class="room-status">
+      <div class="mode-switch">
+        <button class="switch-btn active" id="btnImgQuiz" type="button" onclick="setQuizMedia('image')">그림 퀴즈</button>
+        <button class="switch-btn" id="btnMusicQuiz" type="button" onclick="setQuizMedia('music')">음악 퀴즈</button>
+      </div>
+      <span>라운드 5 / 10</span>
+      <span class="timer-badge">남은 시간 15초</span>
+    </div>
+  </header>
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+
+  <main class="main-container">
+    <section class="quiz-stage">
+      <div class="media-box">
+        <!-- 그림 퀴즈 화면 -->
+        <div class="image-quiz-frame" id="imageQuizView">
+          <div class="image-quiz-icon">🖼️</div>
+          <div class="image-quiz-caption">그림 문제 이미지 영역 (일부 확대/크롭 컷)</div>
+          <div class="image-quiz-sub">이 그림 속 캐릭터 또는 장면 이름은 무엇일까요?</div>
+        </div>
+
+        <!-- 음악 퀴즈 화면 -->
+        <div class="music-quiz-frame" id="musicQuizView">
+          <div class="music-top">
+            <span>🎵 음악 전주/구간 퀴즈</span>
+            <span>시작 구간: 00:24</span>
+          </div>
+          <div class="music-title">노래 제목 맞히기 (재생 중)</div>
+          <div class="wave-bars">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="music-player-bar">
+            <button class="play-pill" type="button">▶ 재생</button>
+            <div class="seek-track"><div class="seek-fill"></div></div>
+            <span>00:24 / 00:54</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn-hint" type="button">힌트 보기</button>
+        <button class="btn-pass" type="button">패스 투표</button>
+      </div>
+    </section>
+
+    <aside class="right-sidebar">
+      <div class="rank-card">
+        <div class="rank-title">🏆 실시간 순위</div>
+        <div class="rank-row">
+          <div class="rank-left"><span class="rank-num">1</span><span>청팀</span></div>
+          <span class="rank-score">320점</span>
+        </div>
+        <div class="rank-row">
+          <div class="rank-left"><span class="rank-num">2</span><span>홍팀</span></div>
+          <span class="rank-score">270점</span>
+        </div>
+      </div>
+
+      <div class="chat-card">
+        <div class="chat-title">실시간 채팅 &amp; 정답 입력</div>
+        <div class="chat-messages">
+          <div class="msg"><strong>김철수:</strong> 그림 딱 보자마자 알겠는데?</div>
+          <div class="msg"><strong>이영희:</strong> 잠깐만 철자 헷갈린다</div>
+          <div class="msg correct"><strong>박민수:</strong> 정답! (선착순 +30점)</div>
+          <div class="msg"><strong>최지훈:</strong> 와 타이밍 미쳤다 ㅋㅋ</div>
+        </div>
+        <div class="chat-input-area">
+          <input class="chat-input" type="text" placeholder="채팅 또는 정답 입력..." />
+          <button class="send-btn" type="button">전송</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    function setQuizMedia(type) {
+      const isImg = type === 'image';
+      document.getElementById('imageQuizView').style.display = isImg ? 'flex' : 'none';
+      document.getElementById('musicQuizView').style.display = isImg ? 'none' : 'flex';
+      document.getElementById('btnImgQuiz').classList.toggle('active', isImg);
+      document.getElementById('btnMusicQuiz').classList.toggle('active', !isImg);
+    }
+  </script>
+</body>
+</html>

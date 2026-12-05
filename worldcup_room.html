@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pickQ - 실시간 다수결 이상형 월드컵</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 헤더 */
+    .top-header {
+      height: 56px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      color: #0ea5e9;
+      letter-spacing: -0.5px;
+    }
+    .round-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .appeal-badge {
+      background: #e0f2fe;
+      color: #0284c7;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+    }
+    .switch-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .switch-btn.active {
+      border-color: #0ea5e9;
+      background: #0ea5e9;
+      color: #ffffff;
+    }
+
+    /* 메인 2단 레이아웃 */
+    .main-container {
+      flex: 1;
+      display: flex;
+      gap: 20px;
+      padding: 20px 28px;
+      min-height: 0;
+    }
+
+    /* 좌측 대결 영역 */
+    .battle-stage {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      min-width: 0;
+    }
+    .candidate-card {
+      flex: 1;
+      max-width: 440px;
+      height: 100%;
+      max-height: 620px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .candidate-card:hover {
+      border-color: #0ea5e9;
+      transform: translateY(-2px);
+    }
+    .candidate-card.selected {
+      border-color: #0ea5e9;
+      background: #f0f9ff;
+    }
+
+    /* 음악 후보 카드 내부 */
+    .music-slot {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .music-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+    .mini-bars {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+    }
+    .mini-bars span {
+      flex: 1;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+    .mini-bars span:nth-child(1) { height: 40%; }
+    .mini-bars span:nth-child(2) { height: 85%; }
+    .mini-bars span:nth-child(3) { height: 60%; }
+    .mini-bars span:nth-child(4) { height: 100%; }
+    .mini-bars span:nth-child(5) { height: 50%; }
+    .mini-bars span:nth-child(6) { height: 75%; }
+    .audio-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .mini-play {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: none;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 그림 후보 카드 내부 (기본 숨김, 전환 시 표시) */
+    .image-slot {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      border-radius: 10px;
+      background: #e2e8f0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .candidate-name {
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .voters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      min-height: 24px;
+    }
+    .voter-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .vs-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 우측 어필 채팅창 */
+    .chat-card {
+      width: 24%;
+      min-width: 280px;
+      max-width: 380px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .chat-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 10px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .msg {
+      line-height: 1.45;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .msg strong { color: #0f172a; margin-right: 4px; }
+    .chat-input-area {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: #0ea5e9; }
+    .send-btn {
+      padding: 0 14px;
+      height: 38px;
+      border: none;
+      border-radius: 8px;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1024px) {
+      .main-container {
+        flex-direction: column;
+        padding: 14px;
+        gap: 12px;
+      }
+      .battle-stage {
+        flex: none;
+        height: 55%;
+        padding: 14px;
+        gap: 12px;
+      }
+      .candidate-card {
+        max-height: 100%;
+      }
+      .chat-card {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand">pickQ</div>
+    <div class="round-status">
+      <div class="mode-switch">
+        <button class="switch-btn active" id="btnMusicWc" type="button" onclick="setWcMedia('music')">음악 월드컵</button>
+        <button class="switch-btn" id="btnImgWc" type="button" onclick="setWcMedia('image')">그림 월드컵</button>
+      </div>
+      <span>8강 2 / 4</span>
+      <span class="appeal-badge">어필 타임 02:30</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="battle-stage">
+      <div class="candidate-card selected">
+        <div class="music-slot wc-music">
+          <div class="music-tag">🎵 음악 구간 · 01:12~</div>
+          <div class="mini-bars">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="audio-control">
+            <button class="mini-play" type="button">▶ 듣기</button>
+            <span>01:12</span>
+          </div>
+        </div>
+        <div class="image-slot wc-image">후보 A 그림/이미지</div>
+        <div class="candidate-name wc-name-a">후보 A 곡명</div>
+        <div class="voters">
+          <span class="voter-pill">김철수</span>
+          <span class="voter-pill">박민수</span>
+          <span class="voter-pill">이영희</span>
+        </div>
+      </div>
+
+      <div class="vs-badge">VS</div>
+
+      <div class="candidate-card">
+        <div class="music-slot wc-music">
+          <div class="music-tag">🎵 음악 구간 · 00:45~</div>
+          <div class="mini-bars">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="audio-control">
+            <button class="mini-play" type="button">▶ 듣기</button>
+            <span>00:45</span>
+          </div>
+        </div>
+        <div class="image-slot wc-image">후보 B 그림/이미지</div>
+        <div class="candidate-name wc-name-b">후보 B 곡명</div>
+        <div class="voters">
+          <span class="voter-pill">최지훈</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="chat-card">
+      <div class="chat-title">어필 채팅창</div>
+      <div class="chat-messages">
+        <div class="msg"><strong>김철수:</strong> 이 구간 후렴이 미쳤지!</div>
+        <div class="msg"><strong>최지훈:</strong> 아니 B 도입부 분위기 대박인데?</div>
+        <div class="msg"><strong>박민수:</strong> 어필 타임 끝나기 전에 투표해!</div>
+      </div>
+      <div class="chat-input-area">
+        <input class="chat-input" type="text" placeholder="후보 어필 메시지 입력..." />
+        <button class="send-btn" type="button">전송</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    function setWcMedia(type) {
+      const isMusic = type === 'music';
+      document.querySelectorAll('.wc-music').forEach(el => el.style.display = isMusic ? 'flex' : 'none');
+      document.querySelectorAll('.wc-image').forEach(el => el.style.display = isMusic ? 'none' : 'flex');
+      document.querySelector('.wc-name-a').textContent = isMusic ? '후보 A 곡명' : '후보 A';
+      document.querySelector('.wc-name-b').textContent = isMusic ? '후보 B 곡명' : '후보 B';
+      document.getElementById('btnMusicWc').classList.toggle('active', isMusic);
+      document.getElementById('btnImgWc').classList.toggle('active', !isMusic);
+    }
+  </script>
+</body>
+</html>
