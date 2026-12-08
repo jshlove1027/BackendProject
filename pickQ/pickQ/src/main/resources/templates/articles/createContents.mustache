@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pickQ - 통합 콘텐츠 제작소</title>
+</head>
+<body>
+  <header class="top-header">
+    <a class="brand" href="#">pickQ</a>
+    <div class="header-actions">
+      <span class="compat-pill">호환성 자동 판별: 겸용(BOTH)</span>
+      <button class="btn-save" type="button">콘텐츠 저장하기</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <aside class="item-sidebar">
+      <div class="sidebar-title">등록 문항 목록 (3개)</div>
+      <div class="item-card active">
+        <span class="item-num">문항 1</span>
+        <span class="item-label">후보 A / 1번 문제</span>
+        <span class="item-sub">정답: 아이유 · 힌트 있음</span>
+      </div>
+      <div class="item-card">
+        <span class="item-num">문항 2</span>
+        <span class="item-label">후보 B / 2번 문제</span>
+        <span class="item-sub">유튜브 시작 24초</span>
+      </div>
+      <div class="item-card">
+        <span class="item-num">문항 3</span>
+        <span class="item-label">후보 C / 3번 문제</span>
+        <span class="item-sub">클립보드 이미지 등록</span>
+      </div>
+    </aside>
+
+    <section class="editor-panel">
+      <div class="meta-row">
+        <div class="field-group">
+          <label class="field-label">콘텐츠 제목</label>
+          <input class="input-control" type="text" placeholder="예: K-POP 노래 맞히기 & 월드컵" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">카테고리</label>
+          <select class="select-control">
+            <option>음악</option>
+            <option>인물</option>
+            <option>영화/애니</option>
+            <option>음식</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">검색 태그 / 동의어</label>
+          <input class="input-control" type="text" placeholder="#아이돌, #가요, kpop" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">미디어 추가 방식 선택</label>
+        <div class="media-grid">
+          <div class="media-box">이미지 검색</div>
+          <div class="media-box">Ctrl+V 붙여넣기</div>
+          <div class="media-box">유튜브 링크 + 시작초</div>
+        </div>
+      </div>
+
+      <div class="form-bottom">
+        <div class="field-group">
+          <label class="field-label">정답 / 후보명 (쉼표로 복수 정답 구분)</label>
+          <input class="input-control" type="text" placeholder="정답 또는 월드컵 후보 이름 입력" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">힌트 (선택)</label>
+          <input class="input-control" type="text" placeholder="퀴즈 모드에서 보여줄 힌트 입력" />
+        </div>
+        <button class="btn-add-item" type="button">+ 문항 추가하기</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
