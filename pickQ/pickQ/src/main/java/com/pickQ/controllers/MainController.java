@@ -11,4 +11,9 @@ public class MainController {
         return "main";
     }
 
+    @GetMapping("/")
+    public String home() {
+        return "main";
+    }
+
 }

@@ -3,6 +3,7 @@ package com.pickQ.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import java.time.format.DateTimeFormatter;
 import lombok.Setter;
 
 //회원가입일자를 받아오기 위한 라이브러리
