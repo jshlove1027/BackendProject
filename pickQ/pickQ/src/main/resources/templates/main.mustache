@@ -1,4 +1,157 @@
 {{> layouts/header }}
+<style>
+    /* 메인 컨테이너 */
+    .main-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 24px 80px;
+    }
+
+    /* 탭 메뉴 */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0ea5e9;
+      border-color: #0ea5e9;
+      color: #ffffff;
+    }
+
+    /* 4열 콘텐츠 카드 그리드 */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .content-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .content-card:hover {
+      transform: translateY(-2px);
+      border-color: #0ea5e9;
+    }
+    .thumb {
+      aspect-ratio: 16 / 10;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 700;
+      position: relative;
+      padding: 12px;
+      text-align: center;
+    }
+    .thumb.db-thumb {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+      color: #0369a1;
+    }
+    .type-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .card-body {
+      padding: 12px 14px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 우측 하단 + 버튼 메뉴 */
+    .fab-wrap {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 20;
+    }
+    .fab-menu {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fab-wrap.open .fab-menu {
+      display: flex;
+    }
+    .fab-sub-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .fab-main-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+    }
+
+    @media (max-width: 1024px) {
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .main-container {
+        padding: 14px 16px 76px;
+      }
+    }
+</style>
+
 <main class="main-container">
     <nav class="tabs">
         <button class="tab-btn active" type="button">전체</button>
@@ -8,13 +161,20 @@
     </nav>
 
     <section class="card-grid">
-        <!-- [수정] DB(contents 테이블)에 저장된 콘텐츠 카드 클릭 시 /play/{id}로 이동 -->
+        <!-- DB(contents 테이블)에 저장된 실제 콘텐츠 카드 -->
         {{#contents}}
-            <article class="content-card" onclick="location.href='/play/{{id}}'" style="border: 1px solid #ccc; padding: 10px; margin: 8px 0; cursor: pointer;">
-                <div class="type-badge">[{{type}}]</div>
-                <div class="card-title">제목: {{title}}</div>
-                <div class="card-category">카테고리: {{category}}</div>
-                <div class="card-author">작성자: {{authorEmail}}</div>
+            <article class="content-card" onclick="location.href='/play/{{id}}'">
+                <div class="thumb db-thumb">
+                    <span class="type-badge">{{type}}</span>
+                    {{title}}
+                </div>
+                <div class="card-body">
+                    <div class="card-title">{{title}}</div>
+                    <div class="card-meta">
+                        <span>{{category}}</span>
+                        <span>{{authorEmail}}</span>
+                    </div>
+                </div>
             </article>
         {{/contents}}
 

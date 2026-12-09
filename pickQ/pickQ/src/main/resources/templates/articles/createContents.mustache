@@ -4,34 +4,282 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>pickQ - 통합 콘텐츠 제작소</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+          background-color: #f8fafc;
+          color: #0f172a;
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+        }
+
+        /* 상단 헤더 */
+        .top-header {
+          height: 54px;
+          background: #ffffff;
+          border-bottom: 1px solid #e2e8f0;
+          padding: 0 24px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-shrink: 0;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+        .brand {
+          font-size: 20px;
+          font-weight: 800;
+          color: #0ea5e9;
+          letter-spacing: -0.5px;
+          text-decoration: none;
+        }
+        .header-actions {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .compat-pill {
+          background: #e0f2fe;
+          color: #0284c7;
+          font-size: 12px;
+          font-weight: 700;
+          padding: 5px 12px;
+          border-radius: 999px;
+        }
+        .btn-reset {
+          height: 36px;
+          padding: 0 14px;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          background: #ffffff;
+          color: #334155;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .btn-reset:hover {
+          background: #f1f5f9;
+        }
+        .btn-save {
+          height: 36px;
+          padding: 0 16px;
+          border: none;
+          border-radius: 8px;
+          background: #0ea5e9;
+          color: #ffffff;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .btn-save:hover {
+          background: #0284c7;
+        }
+
+        /* 메인 2단 레이아웃 */
+        .main-container {
+          flex: 1;
+          display: flex;
+          gap: 18px;
+          padding: 20px 24px;
+          min-height: 0;
+        }
+
+        /* 좌측 문항 리스트 사이드바 */
+        .item-sidebar {
+          width: 280px;
+          flex-shrink: 0;
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .sidebar-title {
+          font-size: 13px;
+          font-weight: 800;
+          color: #334155;
+          padding-bottom: 8px;
+          border-bottom: 1px solid #f1f5f9;
+        }
+        #itemListContainer {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+        .item-card {
+          border: 1px solid #e2e8f0;
+          border-radius: 10px;
+          padding: 10px 12px;
+          background: #f8fafc;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .item-card:hover {
+          border-color: #7dd3fc;
+        }
+        .item-card.active {
+          border-color: #0ea5e9;
+          background: #f0f9ff;
+        }
+        .item-num {
+          font-size: 11px;
+          font-weight: 700;
+          color: #0284c7;
+        }
+        .item-label {
+          font-size: 13px;
+          font-weight: 700;
+          color: #0f172a;
+          word-break: break-word;
+        }
+        .item-sub {
+          font-size: 11px;
+          color: #64748b;
+          word-break: break-word;
+        }
+        .item-del-btn {
+          align-self: flex-end;
+          margin-top: 4px;
+          padding: 3px 8px;
+          border: 1px solid #cbd5e1;
+          border-radius: 6px;
+          background: #ffffff;
+          color: #475569;
+          font-size: 11px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .item-del-btn:hover {
+          border-color: #ef4444;
+          color: #dc2626;
+          background: #fef2f2;
+        }
+
+        /* 우측 제작 폼 영역 */
+        .editor-panel {
+          flex: 1;
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 14px;
+          padding: 20px;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          min-width: 0;
+        }
+        .meta-row {
+          display: grid;
+          grid-template-columns: 2fr 1.1fr 1fr 1.4fr;
+          gap: 12px;
+        }
+        .field-group {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+        .field-label {
+          font-size: 12px;
+          font-weight: 700;
+          color: #334155;
+        }
+        .input-control, .select-control {
+          height: 38px;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          padding: 0 12px;
+          font-size: 13px;
+          color: #0f172a;
+          background: #ffffff;
+          outline: none;
+        }
+        .input-control:focus, .select-control:focus {
+          border-color: #0ea5e9;
+        }
+
+        /* 미디어 추가 카드 3종 */
+        .media-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 12px;
+        }
+        .media-box {
+          border: 1px solid #bae6fd;
+          background: #f0f9ff;
+          border-radius: 12px;
+          padding: 18px 12px;
+          text-align: center;
+          font-size: 13px;
+          font-weight: 700;
+          color: #0369a1;
+          cursor: pointer;
+        }
+        .media-box:hover {
+          border-color: #0ea5e9;
+          background: #e0f2fe;
+        }
+
+        .form-bottom {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .btn-add-item {
+          height: 40px;
+          border: 1px dashed #0ea5e9;
+          border-radius: 10px;
+          background: #f0f9ff;
+          color: #0284c7;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .btn-add-item:hover {
+          background: #e0f2fe;
+        }
+
+        @media (max-width: 1024px) {
+          .main-container {
+            flex-direction: column;
+            padding: 14px;
+            gap: 12px;
+          }
+          .item-sidebar {
+            width: 100%;
+          }
+          .meta-row {
+            grid-template-columns: 1fr;
+          }
+          .media-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+    </style>
 </head>
 <body>
-<!-- [추가] 서버(/articles/createContents) 전송용 form -->
 <form id="contentForm" action="/articles/createContents" method="post">
     {{#csrfToken}}
         <input type="hidden" name="{{parameterName}}" value="{{token}}" />
     {{/csrfToken}}
-    <!-- [삭제] 기존 hidden type 대신 아래 select에서 직접 선택하도록 변경 -->
-    <!-- [추가] 추가된 문항들의 answers, hints hidden input이 들어가는 영역 -->
     <div id="hiddenItemsArea"></div>
 
     <header class="top-header">
-        <!-- [수정] 기존 href="#" -> 메인 이동으로 변경 -->
         <a class="brand" href="/main">pickQ</a>
         <div class="header-actions">
-            <span class="compat-pill" id="typeBadgeText">선택된 유형: 겸용(BOTH)</span>
-            <!-- [추가] 작성 내용 초기화(다시 하기) 버튼 -->
-            <button id="btnResetAll" type="button">초기화</button>
-            <!-- [수정] 기존 type="button" -> 폼 제출용 type="submit"으로 변경 -->
+            <span class="compat-pill" id="typeBadgeText">유형: 겸용</span>
+            <button id="btnResetAll" class="btn-reset" type="button">초기화</button>
             <button class="btn-save" type="submit">콘텐츠 저장하기</button>
         </div>
     </header>
 
     <main class="main-container">
         <aside class="item-sidebar">
-            <!-- [수정] 문항 개수 표시용 id 추가 -->
             <div class="sidebar-title" id="sidebarTitle">등록 문항 목록 (0개)</div>
-            <!-- [수정] 추가된 문항 카드가 들어가는 영역 -->
             <div id="itemListContainer"></div>
         </aside>
 
@@ -39,10 +287,8 @@
             <div class="meta-row">
                 <div class="field-group">
                     <label class="field-label">콘텐츠 제목</label>
-                    <!-- [수정] name="title" 및 required 추가 -->
                     <input id="titleInput" class="input-control" type="text" name="title" placeholder="예: K-POP 노래 맞히기 & 월드컵" required />
                 </div>
-                <!-- [추가] 콘텐츠 유형(퀴즈 / 이상형 월드컵 / 겸용 / 즉석 테마) 직접 선택 -->
                 <div class="field-group">
                     <label class="field-label">콘텐츠 유형</label>
                     <select id="typeSelect" class="select-control" name="type">
@@ -54,7 +300,6 @@
                 </div>
                 <div class="field-group">
                     <label class="field-label">카테고리</label>
-                    <!-- [수정] name="category" 및 option value 추가 -->
                     <select id="categorySelect" class="select-control" name="category">
                         <option value="음악">음악</option>
                         <option value="인물">인물</option>
@@ -64,7 +309,6 @@
                 </div>
                 <div class="field-group">
                     <label class="field-label">검색 태그 / 동의어</label>
-                    <!-- [수정] name="tags" 추가 -->
                     <input id="tagsInput" class="input-control" type="text" name="tags" placeholder="#아이돌, #가요, kpop" />
                 </div>
             </div>
@@ -81,158 +325,153 @@
             <div class="form-bottom">
                 <div class="field-group">
                     <label class="field-label">정답 / 후보명 (쉼표로 복수 정답 구분)</label>
-                    <!-- [수정] name="answer" 및 id 추가 -->
                     <input id="answerInput" class="input-control" type="text" name="answer" placeholder="정답 또는 월드컵 후보 이름 입력" />
                 </div>
                 <div class="field-group">
                     <label class="field-label">힌트 (선택)</label>
-                    <!-- [수정] name="hint" 및 id 추가 -->
                     <input id="hintInput" class="input-control" type="text" name="hint" placeholder="퀴즈 모드에서 보여줄 힌트 입력" />
                 </div>
-                <!-- [수정] 문항 추가 연결용 id 추가 -->
                 <button id="btnAddItem" class="btn-add-item" type="button">+ 문항 추가하기</button>
             </div>
         </section>
     </main>
-    <!-- [추가] form 닫는 태그 -->
 </form>
 
-<!-- [수정] 문항 추가/선택 수정/삭제/초기화 + 상단 유형 배지 연동 스크립트 -->
 <script>
     (function () {
-        const items = [];
-        let editingIndex = -1;
+      const items = [];
+      let editingIndex = -1;
 
-        const sidebarTitle = document.getElementById("sidebarTitle");
-        const itemListContainer = document.getElementById("itemListContainer");
-        const hiddenItemsArea = document.getElementById("hiddenItemsArea");
-        const answerInput = document.getElementById("answerInput");
-        const hintInput = document.getElementById("hintInput");
-        const btnAddItem = document.getElementById("btnAddItem");
-        const btnResetAll = document.getElementById("btnResetAll");
-        const contentForm = document.getElementById("contentForm");
-        const typeSelect = document.getElementById("typeSelect");
-        const typeBadgeText = document.getElementById("typeBadgeText");
+      const sidebarTitle = document.getElementById("sidebarTitle");
+      const itemListContainer = document.getElementById("itemListContainer");
+      const hiddenItemsArea = document.getElementById("hiddenItemsArea");
+      const answerInput = document.getElementById("answerInput");
+      const hintInput = document.getElementById("hintInput");
+      const btnAddItem = document.getElementById("btnAddItem");
+      const btnResetAll = document.getElementById("btnResetAll");
+      const contentForm = document.getElementById("contentForm");
+      const typeSelect = document.getElementById("typeSelect");
+      const typeBadgeText = document.getElementById("typeBadgeText");
 
-        // [추가] 유형 드롭다운 바꿀 때 상단 배지 글자도 같이 변경
-        typeSelect.addEventListener("change", function () {
-            typeBadgeText.textContent = "선택된 유형: " + typeSelect.value;
+      typeSelect.addEventListener("change", function () {
+        typeBadgeText.textContent = "유형: " + typeSelect.value;
+      });
+
+      function renderItems() {
+        sidebarTitle.textContent = "등록 문항 목록 (" + items.length + "개)";
+        itemListContainer.innerHTML = "";
+        hiddenItemsArea.innerHTML = "";
+
+        items.forEach(function (item, idx) {
+          const card = document.createElement("div");
+          const isActive = (editingIndex !== -1) ? (idx === editingIndex) : (idx === items.length - 1);
+          card.className = isActive ? "item-card active" : "item-card";
+          card.style.cursor = "pointer";
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "item-num";
+          numDiv.textContent = (idx === editingIndex) ? ("문항 " + (idx + 1) + " (수정 중)") : ("문항 " + (idx + 1));
+
+          const labelDiv = document.createElement("div");
+          labelDiv.className = "item-label";
+          labelDiv.textContent = item.answer || "(정답/후보 미입력)";
+
+          const subDiv = document.createElement("div");
+          subDiv.className = "item-sub";
+          subDiv.textContent = item.hint ? ("힌트: " + item.hint) : "힌트 없음";
+
+          card.addEventListener("click", function () {
+            editingIndex = idx;
+            answerInput.value = item.answer;
+            hintInput.value = item.hint;
+            btnAddItem.textContent = "문항 " + (idx + 1) + " 수정 완료";
+            renderItems();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "item-del-btn";
+          delBtn.textContent = "삭제";
+          delBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            items.splice(idx, 1);
+            if (editingIndex === idx) {
+              editingIndex = -1;
+              answerInput.value = "";
+              hintInput.value = "";
+              btnAddItem.textContent = "+ 문항 추가하기";
+            } else if (editingIndex > idx) {
+              editingIndex--;
+            }
+            renderItems();
+          });
+
+          card.appendChild(numDiv);
+          card.appendChild(labelDiv);
+          card.appendChild(subDiv);
+          card.appendChild(delBtn);
+          itemListContainer.appendChild(card);
+
+          const ansHidden = document.createElement("input");
+          ansHidden.type = "hidden";
+          ansHidden.name = "answers";
+          ansHidden.value = item.answer;
+
+          const hintHidden = document.createElement("input");
+          hintHidden.type = "hidden";
+          hintHidden.name = "hints";
+          hintHidden.value = item.hint;
+
+          hiddenItemsArea.appendChild(ansHidden);
+          hiddenItemsArea.appendChild(hintHidden);
         });
+      }
 
-        function renderItems() {
-            sidebarTitle.textContent = "등록 문항 목록 (" + items.length + "개)";
-            itemListContainer.innerHTML = "";
-            hiddenItemsArea.innerHTML = "";
-
-            items.forEach(function (item, idx) {
-                const card = document.createElement("div");
-                const isActive = (editingIndex !== -1) ? (idx === editingIndex) : (idx === items.length - 1);
-                card.className = isActive ? "item-card active" : "item-card";
-                card.style.cursor = "pointer";
-
-                const numSpan = document.createElement("div"); // [수정] span -> div로 줄바꿈
-                numSpan.className = "item-num";
-                numSpan.textContent = (idx === editingIndex) ? ("문항 " + (idx + 1) + " (수정 중)") : ("문항 " + (idx + 1));
-
-                const labelSpan = document.createElement("div"); // [수정] span -> div로 줄바꿈
-                labelSpan.className = "item-label";
-                labelSpan.textContent = "정답/후보: " + (item.answer || "(미입력)");
-
-                const subSpan = document.createElement("div"); // [수정] span -> div로 줄바꿈
-                subSpan.className = "item-sub";
-                subSpan.textContent = item.hint ? "힌트: " + item.hint : "힌트 없음";
-
-                card.addEventListener("click", function () {
-                    editingIndex = idx;
-                    answerInput.value = item.answer;
-                    hintInput.value = item.hint;
-                    btnAddItem.textContent = "문항 " + (idx + 1) + " 수정 완료";
-                    renderItems();
-                });
-
-                const delBtn = document.createElement("button");
-                delBtn.type = "button";
-                delBtn.textContent = "삭제";
-                delBtn.addEventListener("click", function (e) {
-                    e.stopPropagation();
-                    items.splice(idx, 1);
-                    if (editingIndex === idx) {
-                        editingIndex = -1;
-                        answerInput.value = "";
-                        hintInput.value = "";
-                        btnAddItem.textContent = "+ 문항 추가하기";
-                    } else if (editingIndex > idx) {
-                        editingIndex--;
-                    }
-                    renderItems();
-                });
-
-                card.appendChild(numSpan);
-                card.appendChild(labelSpan);
-                card.appendChild(subSpan);
-                card.appendChild(delBtn);
-                itemListContainer.appendChild(card);
-
-                const ansHidden = document.createElement("input");
-                ansHidden.type = "hidden";
-                ansHidden.name = "answers";
-                ansHidden.value = item.answer;
-
-                const hintHidden = document.createElement("input");
-                hintHidden.type = "hidden";
-                hintHidden.name = "hints";
-                hintHidden.value = item.hint;
-
-                hiddenItemsArea.appendChild(ansHidden);
-                hiddenItemsArea.appendChild(hintHidden);
-            });
+      btnAddItem.addEventListener("click", function () {
+        const answer = answerInput.value.trim();
+        const hint = hintInput.value.trim();
+        if (!answer && !hint) {
+          alert("정답/후보명이나 힌트를 먼저 입력해 줘!");
+          return;
         }
 
-        btnAddItem.addEventListener("click", function () {
-            const answer = answerInput.value.trim();
-            const hint = hintInput.value.trim();
-            if (!answer && !hint) {
-                alert("정답/후보명이나 힌트를 먼저 입력해 줘!");
-                return;
-            }
+        if (editingIndex !== -1) {
+          items[editingIndex] = { answer: answer, hint: hint };
+          editingIndex = -1;
+          btnAddItem.textContent = "+ 문항 추가하기";
+        } else {
+          items.push({ answer: answer, hint: hint });
+        }
 
-            if (editingIndex !== -1) {
-                items[editingIndex] = { answer: answer, hint: hint };
-                editingIndex = -1;
-                btnAddItem.textContent = "+ 문항 추가하기";
-            } else {
-                items.push({ answer: answer, hint: hint });
-            }
-
-            answerInput.value = "";
-            hintInput.value = "";
-            renderItems();
-        });
-
-        btnResetAll.addEventListener("click", function () {
-            if (!confirm("작성 중인 내용을 모두 초기화할까?")) return;
-            items.length = 0;
-            editingIndex = -1;
-            btnAddItem.textContent = "+ 문항 추가하기";
-            contentForm.reset();
-            typeBadgeText.textContent = "선택된 유형: 겸용(BOTH)";
-            renderItems();
-        });
-
-        contentForm.addEventListener("submit", function () {
-            const pendingAnswer = answerInput.value.trim();
-            const pendingHint = hintInput.value.trim();
-            if (pendingAnswer || pendingHint) {
-                if (editingIndex !== -1) {
-                    items[editingIndex] = { answer: pendingAnswer, hint: pendingHint };
-                } else {
-                    items.push({ answer: pendingAnswer, hint: pendingHint });
-                }
-                renderItems();
-            }
-        });
-
+        answerInput.value = "";
+        hintInput.value = "";
         renderItems();
+      });
+
+      btnResetAll.addEventListener("click", function () {
+        if (!confirm("작성 중인 내용을 모두 초기화할까?")) return;
+        items.length = 0;
+        editingIndex = -1;
+        btnAddItem.textContent = "+ 문항 추가하기";
+        contentForm.reset();
+        typeBadgeText.textContent = "유형: 겸용";
+        renderItems();
+      });
+
+      contentForm.addEventListener("submit", function () {
+        const pendingAnswer = answerInput.value.trim();
+        const pendingHint = hintInput.value.trim();
+        if (pendingAnswer || pendingHint) {
+          if (editingIndex !== -1) {
+            items[editingIndex] = { answer: pendingAnswer, hint: pendingHint };
+          } else {
+            items.push({ answer: pendingAnswer, hint: pendingHint });
+          }
+          renderItems();
+        }
+      });
+
+      renderItems();
     })();
 </script>
 </body>
