@@ -11,7 +11,7 @@
     {{#csrfToken}}
         <input type="hidden" name="{{parameterName}}" value="{{token}}" />
     {{/csrfToken}}
-    <input type="hidden" name="type" value="BOTH" />
+    <!-- [삭제] 기존 hidden type 대신 아래 select에서 직접 선택하도록 변경 -->
     <!-- [추가] 추가된 문항들의 answers, hints hidden input이 들어가는 영역 -->
     <div id="hiddenItemsArea"></div>
 
@@ -19,7 +19,7 @@
         <!-- [수정] 기존 href="#" -> 메인 이동으로 변경 -->
         <a class="brand" href="/main">pickQ</a>
         <div class="header-actions">
-            <span class="compat-pill">호환성 자동 판별: 겸용(BOTH)</span>
+            <span class="compat-pill" id="typeBadgeText">선택된 유형: 겸용(BOTH)</span>
             <!-- [추가] 작성 내용 초기화(다시 하기) 버튼 -->
             <button id="btnResetAll" type="button">초기화</button>
             <!-- [수정] 기존 type="button" -> 폼 제출용 type="submit"으로 변경 -->
@@ -41,6 +41,16 @@
                     <label class="field-label">콘텐츠 제목</label>
                     <!-- [수정] name="title" 및 required 추가 -->
                     <input id="titleInput" class="input-control" type="text" name="title" placeholder="예: K-POP 노래 맞히기 & 월드컵" required />
+                </div>
+                <!-- [추가] 콘텐츠 유형(퀴즈 / 이상형 월드컵 / 겸용 / 즉석 테마) 직접 선택 -->
+                <div class="field-group">
+                    <label class="field-label">콘텐츠 유형</label>
+                    <select id="typeSelect" class="select-control" name="type">
+                        <option value="겸용">겸용 (퀴즈 + 월드컵)</option>
+                        <option value="퀴즈">퀴즈</option>
+                        <option value="월드컵">이상형 월드컵</option>
+                        <option value="즉석 테마">즉석 테마</option>
+                    </select>
                 </div>
                 <div class="field-group">
                     <label class="field-label">카테고리</label>
@@ -87,11 +97,11 @@
     <!-- [추가] form 닫는 태그 -->
 </form>
 
-<!-- [수정] 문항 추가/선택 수정/삭제/초기화 스크립트 -->
+<!-- [수정] 문항 추가/선택 수정/삭제/초기화 + 상단 유형 배지 연동 스크립트 -->
 <script>
     (function () {
         const items = [];
-        let editingIndex = -1; // [추가] 현재 수정 중인 문항 번호 (-1이면 새 문항 추가 모드)
+        let editingIndex = -1;
 
         const sidebarTitle = document.getElementById("sidebarTitle");
         const itemListContainer = document.getElementById("itemListContainer");
@@ -101,6 +111,13 @@
         const btnAddItem = document.getElementById("btnAddItem");
         const btnResetAll = document.getElementById("btnResetAll");
         const contentForm = document.getElementById("contentForm");
+        const typeSelect = document.getElementById("typeSelect");
+        const typeBadgeText = document.getElementById("typeBadgeText");
+
+        // [추가] 유형 드롭다운 바꿀 때 상단 배지 글자도 같이 변경
+        typeSelect.addEventListener("change", function () {
+            typeBadgeText.textContent = "선택된 유형: " + typeSelect.value;
+        });
 
         function renderItems() {
             sidebarTitle.textContent = "등록 문항 목록 (" + items.length + "개)";
@@ -108,26 +125,23 @@
             hiddenItemsArea.innerHTML = "";
 
             items.forEach(function (item, idx) {
-                // 왼쪽 사이드바 카드 생성
                 const card = document.createElement("div");
-                // [수정] 수정 중인 카드가 있으면 그 카드를 강조(active), 아니면 마지막 카드 강조
                 const isActive = (editingIndex !== -1) ? (idx === editingIndex) : (idx === items.length - 1);
                 card.className = isActive ? "item-card active" : "item-card";
                 card.style.cursor = "pointer";
 
-                const numSpan = document.createElement("span");
+                const numSpan = document.createElement("div"); // [수정] span -> div로 줄바꿈
                 numSpan.className = "item-num";
                 numSpan.textContent = (idx === editingIndex) ? ("문항 " + (idx + 1) + " (수정 중)") : ("문항 " + (idx + 1));
 
-                const labelSpan = document.createElement("span");
+                const labelSpan = document.createElement("div"); // [수정] span -> div로 줄바꿈
                 labelSpan.className = "item-label";
-                labelSpan.textContent = item.answer || "(정답/후보 미입력)";
+                labelSpan.textContent = "정답/후보: " + (item.answer || "(미입력)");
 
-                const subSpan = document.createElement("span");
+                const subSpan = document.createElement("div"); // [수정] span -> div로 줄바꿈
                 subSpan.className = "item-sub";
                 subSpan.textContent = item.hint ? "힌트: " + item.hint : "힌트 없음";
 
-                // [추가] 카드 클릭 시 해당 문항 내용을 입력칸으로 불러와 수정 모드로 전환
                 card.addEventListener("click", function () {
                     editingIndex = idx;
                     answerInput.value = item.answer;
@@ -140,10 +154,8 @@
                 delBtn.type = "button";
                 delBtn.textContent = "삭제";
                 delBtn.addEventListener("click", function (e) {
-                    e.stopPropagation(); // [추가] 삭제 버튼 클릭 시 카드 선택(수정 모드) 이벤트 막기
+                    e.stopPropagation();
                     items.splice(idx, 1);
-
-                    // [추가] 수정 중이던 문항이 삭제되거나 인덱스가 밀리면 수정 모드 해제
                     if (editingIndex === idx) {
                         editingIndex = -1;
                         answerInput.value = "";
@@ -152,7 +164,6 @@
                     } else if (editingIndex > idx) {
                         editingIndex--;
                     }
-
                     renderItems();
                 });
 
@@ -162,7 +173,6 @@
                 card.appendChild(delBtn);
                 itemListContainer.appendChild(card);
 
-                // 폼 전송용 hidden input (answers, hints) 생성
                 const ansHidden = document.createElement("input");
                 ansHidden.type = "hidden";
                 ansHidden.name = "answers";
@@ -186,7 +196,6 @@
                 return;
             }
 
-            // [수정] 수정 모드면 기존 문항 덮어쓰기, 아니면 새 문항 추가
             if (editingIndex !== -1) {
                 items[editingIndex] = { answer: answer, hint: hint };
                 editingIndex = -1;
@@ -206,6 +215,7 @@
             editingIndex = -1;
             btnAddItem.textContent = "+ 문항 추가하기";
             contentForm.reset();
+            typeBadgeText.textContent = "선택된 유형: 겸용(BOTH)";
             renderItems();
         });
 
@@ -213,7 +223,6 @@
             const pendingAnswer = answerInput.value.trim();
             const pendingHint = hintInput.value.trim();
             if (pendingAnswer || pendingHint) {
-                // [추가] 수정 중인 상태로 바로 저장하기 눌렀으면 해당 자리에 반영
                 if (editingIndex !== -1) {
                     items[editingIndex] = { answer: pendingAnswer, hint: pendingHint };
                 } else {
