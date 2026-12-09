@@ -143,6 +143,27 @@
           color: #64748b;
           word-break: break-word;
         }
+        .item-actions {
+          display: flex;
+          justify-content: flex-end;
+          gap: 6px;
+        }
+        .item-edit-btn {
+          margin-top: 4px;
+          padding: 3px 8px;
+          border: 1px solid #cbd5e1;
+          border-radius: 6px;
+          background: #ffffff;
+          color: #475569;
+          font-size: 11px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .item-edit-btn:hover {
+          border-color: #0ea5e9;
+          color: #0284c7;
+          background: #f0f9ff;
+        }
         .item-del-btn {
           align-self: flex-end;
           margin-top: 4px;
@@ -380,6 +401,20 @@
           subDiv.className = "item-sub";
           subDiv.textContent = item.hint ? ("힌트: " + item.hint) : "힌트 없음";
 
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.textContent = "수정";
+          editBtn.className = "item-edit-btn";
+          editBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            editingIndex = idx;
+            answerInput.value = item.answer;
+            hintInput.value = item.hint;
+            btnAddItem.textContent = "문항 " + (idx + 1) + " 수정 완료";
+            renderItems();
+            answerInput.focus();
+          });
+
           card.addEventListener("click", function () {
             editingIndex = idx;
             answerInput.value = item.answer;
@@ -409,7 +444,11 @@
           card.appendChild(numDiv);
           card.appendChild(labelDiv);
           card.appendChild(subDiv);
-          card.appendChild(delBtn);
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          card.appendChild(actions);
           itemListContainer.appendChild(card);
 
           const ansHidden = document.createElement("input");
