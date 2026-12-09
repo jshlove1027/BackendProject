@@ -1,0 +1,276 @@
+{{> layouts/header }}
+<main class="main-container" style="max-width: 720px; margin: 24px auto; padding: 16px;">
+    <div style="margin-bottom: 16px;">
+        <a href="/main">← 메인 로비로 돌아가기</a>
+    </div>
+
+    <!-- 콘텐츠 기본 정보 -->
+    <section style="border: 1px solid #ccc; padding: 16px; margin-bottom: 20px;">
+        <div>유형: <strong>{{content.type}}</strong> | 카테고리: {{content.category}}</div>
+        <h2 style="margin: 8px 0;">{{content.title}}</h2>
+        <div>작성자: {{content.authorEmail}}</div>
+
+        <div style="margin-top: 12px;">
+            <button id="btnStartQuiz" type="button">퀴즈 모드로 시작</button>
+            <button id="btnStartWorldcup" type="button">이상형 월드컵으로 시작</button>
+        </div>
+    </section>
+
+    <!-- DB에서 불러온 문항 데이터를 화면에 안전하게 담아두는 숨김 영역 -->
+    <div id="rawItemData" style="display: none;">
+        {{#items}}
+            <div class="raw-item" data-answer="{{answer}}" data-hint="{{hint}}"></div>
+        {{/items}}
+    </div>
+
+    <!-- 등록된 문항이 없을 때 안내 -->
+    <div id="emptyNotice" style="display: none; border: 1px solid #f0ad4e; padding: 16px;">
+        등록된 문항이 없습니다. 콘텐츠 제작소에서 문항을 먼저 추가해 주세요.
+    </div>
+
+    <!-- 1. 퀴즈 플레이 영역 -->
+    <section id="quizSection" style="display: none; border: 1px solid #333; padding: 20px;">
+        <div id="quizProgress" style="font-weight: bold; margin-bottom: 10px;">문제 1 / 1</div>
+        <div id="quizScore" style="margin-bottom: 12px;">현재 점수: 0점</div>
+
+        <div style="padding: 16px; background: #f9f9f9; margin-bottom: 12px;">
+            <div style="font-size: 18px; margin-bottom: 8px;">정답을 맞혀보세요!</div>
+            <div id="quizHintBox" style="color: #555;">힌트: (힌트 보기 버튼을 누르면 표시됩니다)</div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+            <input id="quizAnswerInput" type="text" placeholder="정답 입력 후 확인 또는 Enter" style="padding: 6px; width: 65%;" />
+            <button id="btnSubmitAnswer" type="button">정답 확인</button>
+        </div>
+
+        <div>
+            <button id="btnShowHint" type="button">힌트 보기</button>
+            <button id="btnPassQuiz" type="button">패스</button>
+            <!-- [추가] 자동 넘김 대신 직접 다음 문제로 이동하는 버튼 -->
+            <button id="btnNextQuiz" type="button" style="display: none;">다음 문제 →</button>
+        </div>
+
+        <div id="quizFeedback" style="margin-top: 12px; font-weight: bold;"></div>
+    </section>
+
+    <!-- 2. 이상형 월드컵 플레이 영역 -->
+    <section id="worldcupSection" style="display: none; border: 1px solid #333; padding: 20px;">
+        <div id="wcRoundTitle" style="font-weight: bold; font-size: 18px; margin-bottom: 16px;">월드컵 진행 중</div>
+
+        <div id="wcMatchBox" style="display: flex; gap: 16px; align-items: center;">
+            <button id="btnPickLeft" type="button" style="flex: 1; padding: 24px; font-size: 18px; cursor: pointer;">후보 A</button>
+            <strong>VS</strong>
+            <button id="btnPickRight" type="button" style="flex: 1; padding: 24px; font-size: 18px; cursor: pointer;">후보 B</button>
+        </div>
+    </section>
+
+    <!-- 3. 최종 결과 영역 -->
+    <section id="resultSection" style="display: none; border: 2px solid #2b7; padding: 20px; margin-top: 16px;">
+        <h3 id="resultTitle">플레이 완료!</h3>
+        <p id="resultDetail"></p>
+        <button id="btnReplay" type="button">다시 플레이하기</button>
+        <a href="/main" style="margin-left: 10px;">메인으로</a>
+    </section>
+</main>
+
+<script>
+    (function () {
+        // 1. Mustache가 렌더링한 숨김 HTML에서 문항 목록 추출
+        const rawElements = document.querySelectorAll("#rawItemData .raw-item");
+        const items = [];
+        rawElements.forEach(function (el) {
+            items.push({
+                answer: (el.getAttribute("data-answer") || "").trim(),
+                hint: (el.getAttribute("data-hint") || "").trim()
+            });
+        });
+
+        const contentType = "{{content.type}}";
+        const emptyNotice = document.getElementById("emptyNotice");
+        const quizSection = document.getElementById("quizSection");
+        const worldcupSection = document.getElementById("worldcupSection");
+        const resultSection = document.getElementById("resultSection");
+        const resultTitle = document.getElementById("resultTitle");
+        const resultDetail = document.getElementById("resultDetail");
+
+        if (items.length === 0) {
+            emptyNotice.style.display = "block";
+            return;
+        }
+
+        let currentMode = "QUIZ";
+
+        // ---------------- 퀴즈 모드 로직 ----------------
+        let quizIdx = 0;
+        let score = 0;
+
+        const quizProgress = document.getElementById("quizProgress");
+        const quizScore = document.getElementById("quizScore");
+        const quizHintBox = document.getElementById("quizHintBox");
+        const quizAnswerInput = document.getElementById("quizAnswerInput");
+        const quizFeedback = document.getElementById("quizFeedback");
+        // [추가] 다음 문제 버튼 가져오기
+        const btnNextQuiz = document.getElementById("btnNextQuiz");
+
+        function startQuiz() {
+            currentMode = "QUIZ";
+            quizIdx = 0;
+            score = 0;
+            quizSection.style.display = "block";
+            worldcupSection.style.display = "none";
+            resultSection.style.display = "none";
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            if (quizIdx >= items.length) {
+                quizSection.style.display = "none";
+                resultSection.style.display = "block";
+                resultTitle.textContent = "퀴즈 종료!";
+                resultDetail.textContent = "총 " + items.length + "문제 중 " + score + "문제를 맞혔습니다.";
+                return;
+            }
+
+            quizProgress.textContent = "문제 " + (quizIdx + 1) + " / " + items.length;
+            quizScore.textContent = "현재 점수: " + score + "점";
+            quizHintBox.textContent = "힌트: (힌트 보기 버튼을 누르면 표시됩니다)";
+            quizAnswerInput.value = "";
+            quizFeedback.textContent = "";
+            // [추가] 새 문제 시작할 때는 다음 문제 버튼 숨김
+            btnNextQuiz.style.display = "none";
+            quizAnswerInput.focus();
+        }
+
+        function checkQuizAnswer() {
+            const userVal = quizAnswerInput.value.trim().toLowerCase();
+            if (!userVal) return;
+
+            const validAnswers = items[quizIdx].answer.split(",").map(function (s) {
+                return s.trim().toLowerCase();
+            });
+
+            if (validAnswers.includes(userVal)) {
+                score++;
+                quizScore.textContent = "현재 점수: " + score + "점";
+                quizFeedback.style.color = "green";
+                quizFeedback.textContent = "정답입니다! (" + items[quizIdx].answer + ")";
+                // [수정] 자동 넘김(setTimeout) 대신 '다음 문제' 버튼 표시
+                btnNextQuiz.style.display = "inline-block";
+            } else {
+                quizFeedback.style.color = "red";
+                quizFeedback.textContent = "틀렸습니다! 다시 입력하거나 패스하세요.";
+            }
+        }
+
+        document.getElementById("btnSubmitAnswer").addEventListener("click", checkQuizAnswer);
+        quizAnswerInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                checkQuizAnswer();
+            }
+        });
+
+        document.getElementById("btnShowHint").addEventListener("click", function () {
+            const h = items[quizIdx].hint;
+            quizHintBox.textContent = h ? ("힌트: " + h) : "힌트: 등록된 힌트가 없습니다.";
+        });
+
+        document.getElementById("btnPassQuiz").addEventListener("click", function () {
+            quizFeedback.style.color = "#555";
+            quizFeedback.textContent = "패스! 정답은 [" + items[quizIdx].answer + "] 입니다.";
+            // [수정] 자동 넘김(setTimeout) 대신 '다음 문제' 버튼 표시
+            btnNextQuiz.style.display = "inline-block";
+        });
+
+        // [추가] '다음 문제 →' 버튼 누를 때만 다음 문제로 이동
+        btnNextQuiz.addEventListener("click", function () {
+            quizIdx++;
+            renderQuizQuestion();
+        });
+
+        // ---------------- 이상형 월드컵 모드 로직 ----------------
+        let currentRoundCandidates = [];
+        let nextRoundWinners = [];
+        let matchIdx = 0;
+
+        const wcRoundTitle = document.getElementById("wcRoundTitle");
+        const btnPickLeft = document.getElementById("btnPickLeft");
+        const btnPickRight = document.getElementById("btnPickRight");
+
+        function startWorldcup() {
+            currentMode = "WORLDCUP";
+            if (items.length < 2) {
+                alert("이상형 월드컵은 최소 2개 이상의 문항(후보)이 필요합니다!");
+                startQuiz();
+                return;
+            }
+
+            quizSection.style.display = "none";
+            worldcupSection.style.display = "block";
+            resultSection.style.display = "none";
+
+            currentRoundCandidates = items.map(function (it) { return it.answer || "이름 없음"; });
+            nextRoundWinners = [];
+            matchIdx = 0;
+            renderWorldcupMatch();
+        }
+
+        function renderWorldcupMatch() {
+            if (matchIdx >= currentRoundCandidates.length) {
+                if (nextRoundWinners.length === 1) {
+                    worldcupSection.style.display = "none";
+                    resultSection.style.display = "block";
+                    resultTitle.textContent = "이상형 월드컵 최종 우승!";
+                    resultDetail.textContent = "최종 선택: " + nextRoundWinners[0];
+                    return;
+                }
+                currentRoundCandidates = nextRoundWinners.slice();
+                nextRoundWinners = [];
+                matchIdx = 0;
+            }
+
+            if (matchIdx === currentRoundCandidates.length - 1) {
+                nextRoundWinners.push(currentRoundCandidates[matchIdx]);
+                matchIdx++;
+                renderWorldcupMatch();
+                return;
+            }
+
+            const roundLabel = currentRoundCandidates.length === 2
+                    ? "결승전"
+                    : (currentRoundCandidates.length + "강 (" + (Math.floor(matchIdx / 2) + 1) + "경기)");
+            wcRoundTitle.textContent = roundLabel;
+
+            btnPickLeft.textContent = currentRoundCandidates[matchIdx];
+            btnPickRight.textContent = currentRoundCandidates[matchIdx + 1];
+        }
+
+        btnPickLeft.addEventListener("click", function () {
+            nextRoundWinners.push(currentRoundCandidates[matchIdx]);
+            matchIdx += 2;
+            renderWorldcupMatch();
+        });
+
+        btnPickRight.addEventListener("click", function () {
+            nextRoundWinners.push(currentRoundCandidates[matchIdx + 1]);
+            matchIdx += 2;
+            renderWorldcupMatch();
+        });
+
+        // 버튼 및 초기 자동 시작 설정
+        document.getElementById("btnStartQuiz").addEventListener("click", startQuiz);
+        document.getElementById("btnStartWorldcup").addEventListener("click", startWorldcup);
+        document.getElementById("btnReplay").addEventListener("click", function () {
+            if (currentMode === "WORLDCUP") startWorldcup();
+            else startQuiz();
+        });
+
+        if (contentType === "월드컵") {
+            startWorldcup();
+        } else {
+            startQuiz();
+        }
+    })();
+</script>
+</body>
+</html>
